@@ -1,0 +1,30 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local HoldEvent = Instance.new("RemoteEvent")
+HoldEvent.Name = "HoldEvent"
+HoldEvent.Parent = ReplicatedStorage
+
+local RANGE = 12
+local REWARD = 10
+local COOLDOWN = 2
+local lastUse = {}
+
+HoldEvent.OnServerEvent:Connect(function(player, object)
+	if not object or object.Name ~= "FarmObject" then return end
+	
+	local char = player.Character
+	if not char then return end
+	
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	
+	if (root.Position - object.Position).Magnitude > RANGE then return end
+	
+	if lastUse[player] and tick() - lastUse[player] < COOLDOWN then return end
+	lastUse[player] = tick()
+	
+	local stats = player:FindFirstChild("leaderstats")
+	if stats and stats:FindFirstChild("Money") then
+		stats.Money.Value += REWARD
+	end
+end)
